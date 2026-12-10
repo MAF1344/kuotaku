@@ -1,10 +1,11 @@
 import {sql} from 'drizzle-orm';
-import {NextResponse} from 'next/server';
+import {connection, NextResponse} from 'next/server';
 import {db} from '@/db/client';
 
-export const dynamic = 'force-dynamic';
-
 export async function GET() {
+  // Tandai route ini sebagai request-time (tidak di-prerender saat build)
+  await connection();
+
   const started = Date.now();
   try {
     await db.execute(sql`select 1`);

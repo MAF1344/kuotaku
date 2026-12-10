@@ -8,6 +8,13 @@
       "when": 1796939655000,
       "tag": "20261210215414_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796941271713,
+      "tag": "20261210222111_rls_deny_all",
+      "breakpoints": true
     }
   ]
 }

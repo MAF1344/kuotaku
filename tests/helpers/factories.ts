@@ -1,5 +1,8 @@
+import {sql} from 'drizzle-orm';
+import type {Role} from '@/server/authz';
+import type {Ctx, SessionUser} from '@/server/context';
 import {db} from '@/db/client';
-import {events, organizations, registrations, waitlistEntries} from '@/db/schema';
+import {events, organizations, registrations, waitlistEntries, memberships} from '@/db/schema';
 
 let seq = 0;
 const uniq = () => `${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -61,3 +64,18 @@ export async function createWaitlistEntry(event: EventRef, overrides: Partial<ty
     .returning();
   return entry;
 }
+
+export async function createUser(email = `user-${uniq()}@test.dev`): Promise<SessionUser> {
+  const id = crypto.randomUUID();
+  await db.execute(
+    sql`INSERT INTO auth.users (id, email, aud, role)
+        VALUES (${id}, ${email}, 'authenticated', 'authenticated')`,
+  );
+  return {id, email};
+}
+
+export async function addMembership(orgId: string, user: SessionUser, role: Role) {
+  await db.insert(memberships).values({orgId, userId: user.id, email: user.email, role});
+}
+
+export const ctxFor = (user: SessionUser | null): Ctx => ({user});

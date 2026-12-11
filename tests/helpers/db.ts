@@ -14,4 +14,5 @@ export async function resetDb() {
              payment_notifications, tickets, waitlist_entries, outbox_emails
     RESTART IDENTITY CASCADE
   `);
+  await db.execute(sql`DELETE FROM auth.users WHERE email LIKE '%@test.dev'`);
 }

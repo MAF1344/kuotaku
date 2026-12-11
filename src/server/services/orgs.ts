@@ -131,3 +131,23 @@ export async function removeMember(ctx: Ctx, orgId: string, userId: string) {
     if (!deleted) throw new AppError('NOT_FOUND');
   });
 }
+
+/** Ambil org berdasarkan slug, HANYA jika user adalah anggotanya. */
+export async function getMyOrgBySlug(ctx: Ctx, slug: string) {
+  const user = requireUser(ctx);
+
+  const [row] = await db
+    .select({
+      id: organizations.id,
+      name: organizations.name,
+      slug: organizations.slug,
+      role: memberships.role,
+    })
+    .from(organizations)
+    .innerJoin(memberships, and(eq(memberships.orgId, organizations.id), eq(memberships.userId, user.id)))
+    .where(eq(organizations.slug, slug))
+    .limit(1);
+
+  if (!row) throw new AppError('NOT_FOUND');
+  return row;
+}

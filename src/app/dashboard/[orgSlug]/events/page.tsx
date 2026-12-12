@@ -64,6 +64,9 @@ async function EventsContent({params}: {params: Params}) {
               </div>
 
               <div className="flex items-start gap-2">
+                <Link href={`/dashboard/${orgSlug}/events/${ev.id}/registrations`} className={buttonVariants({variant: 'outline', size: 'sm'})}>
+                  Pendaftar
+                </Link>
                 {canEdit && (
                   <Link href={`/dashboard/${orgSlug}/events/${ev.id}`} className={buttonVariants({variant: 'outline', size: 'sm'})}>
                     Edit

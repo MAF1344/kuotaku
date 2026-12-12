@@ -52,6 +52,9 @@
 //   );
 // }
 
-export default function OrgHomePage() {
-  return <p className="text-muted-foreground">Manajemen event menyusul.</p>;
+import {redirect} from 'next/navigation';
+
+export default async function OrgHomePage({params}: PageProps<'/dashboard/[orgSlug]'>) {
+  const {orgSlug} = await params;
+  redirect(`/dashboard/${orgSlug}/events`);
 }

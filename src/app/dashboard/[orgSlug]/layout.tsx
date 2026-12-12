@@ -1,12 +1,9 @@
+import {io} from 'next/cache';
 import Link from 'next/link';
-import {notFound, redirect} from 'next/navigation';
 import {Suspense} from 'react';
 import {signOutAction} from '@/app/(auth)/actions';
 import {Button} from '@/components/ui/button';
-import {isAppError} from '@/lib/errors';
-import {getMyOrgBySlug} from '@/server/services/orgs';
-import {getContext} from '@/server/session';
-import {io} from 'next/cache';
+import {requireOrg} from '@/server/org-page';
 
 type Params = LayoutProps<'/dashboard/[orgSlug]'>['params'];
 
@@ -19,19 +16,10 @@ export default function OrgLayout({children, params}: LayoutProps<'/dashboard/[o
 }
 
 async function OrgShell({params, children}: {params: Params; children: React.ReactNode}) {
-  await io();
+  await io(); // semua yang di bawah ini baru jalan saat ada request sungguhan
 
   const {orgSlug} = await params;
-  const ctx = await getContext();
-  if (!ctx.user) redirect('/login');
-
-  let org;
-  try {
-    org = await getMyOrgBySlug(ctx, orgSlug);
-  } catch (err) {
-    if (isAppError(err, 'NOT_FOUND')) notFound();
-    throw err;
-  }
+  const {user, org} = await requireOrg(orgSlug);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6">
@@ -41,7 +29,7 @@ async function OrgShell({params, children}: {params: Params; children: React.Rea
             {org.name}
           </Link>
           <p className="text-sm text-muted-foreground">
-            {ctx.user.email} · peran: <strong>{org.role}</strong>
+            {user.email} · peran: <strong>{org.role}</strong>
           </p>
         </div>
         <form action={signOutAction}>
@@ -50,6 +38,11 @@ async function OrgShell({params, children}: {params: Params; children: React.Rea
           </Button>
         </form>
       </header>
+      <nav className="flex gap-4 border-b pb-2 text-sm">
+        <Link href={`/dashboard/${org.slug}/events`} className="font-medium hover:underline">
+          Event
+        </Link>
+      </nav>
       {children}
     </div>
   );

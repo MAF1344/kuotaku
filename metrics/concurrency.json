@@ -1,0 +1,13 @@
+{
+  "claim": "C1",
+  "requests": 200,
+  "quota": 50,
+  "accepted": 50,
+  "rejectedSoldOut": 150,
+  "otherErrors": 0,
+  "finalReservedCount": 50,
+  "registrationRows": 50,
+  "oversold": false,
+  "durationMs": 547,
+  "ranAt": "2026-12-14T09:35:59.467Z"
+}

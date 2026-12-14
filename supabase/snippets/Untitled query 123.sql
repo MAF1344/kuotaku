@@ -1,0 +1,1 @@
+select id, title, price, quota, reserved_count, status from events;

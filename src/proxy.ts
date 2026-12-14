@@ -34,5 +34,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Lewati /api (webhook, register publik, worker), aset statis, dan file berekstensi
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)'],
+  // Lewati rute publik (/e, /r, /t), /api, aset statis, dan file berekstensi
+  matcher: ['/((?!api|e/|r/|t/|_next/static|_next/image|favicon.ico|.*\\..*).*)'],
 };

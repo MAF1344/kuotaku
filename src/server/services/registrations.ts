@@ -2,7 +2,7 @@ import {and, desc, eq, lt, sql} from 'drizzle-orm';
 import {z} from 'zod';
 import {db} from '@/db/client';
 import {isUniqueViolation} from '@/db/errors';
-import {events, registrationStatus, registrations, tickets} from '@/db/schema';
+import {events, organizations, registrationStatus, registrations, tickets} from '@/db/schema';
 import {generateRegistrationCode} from '@/lib/codes';
 import {toCsv} from '@/lib/csv';
 import {toWibInput} from '@/lib/datetime';
@@ -134,4 +134,28 @@ export async function registerForEvent(input: unknown) {
     }
     throw err;
   }
+}
+
+/** Status registrasi untuk peserta (tanpa login): kode adalah satu-satunya kunci. Tidak mengembalikan email. */
+export async function getRegistrationByCode(code: string) {
+  if (!/^R-[A-Z2-9]{10}$/.test(code)) throw new AppError('NOT_FOUND');
+
+  const [row] = await db
+    .select({
+      code: registrations.code,
+      name: registrations.name,
+      status: registrations.status,
+      reservedUntil: registrations.reservedUntil,
+      eventTitle: events.title,
+      eventSlug: events.slug,
+      orgSlug: organizations.slug,
+    })
+    .from(registrations)
+    .innerJoin(events, eq(events.id, registrations.eventId))
+    .innerJoin(organizations, eq(organizations.id, registrations.orgId))
+    .where(eq(registrations.code, code))
+    .limit(1);
+
+  if (!row) throw new AppError('NOT_FOUND');
+  return row;
 }

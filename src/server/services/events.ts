@@ -2,7 +2,7 @@ import {and, desc, eq, lte} from 'drizzle-orm';
 import {z} from 'zod';
 import {db} from '@/db/client';
 import {isUniqueViolation} from '@/db/errors';
-import {events} from '@/db/schema';
+import {events, organizations} from '@/db/schema';
 import {AppError} from '@/lib/errors';
 import {parseInput} from '@/lib/validation';
 import {authorize, requireUser, type Permission} from '../authz';
@@ -145,4 +145,30 @@ export async function listEvents(ctx: Ctx, orgId: string) {
 
 export async function getEvent(ctx: Ctx, eventId: string) {
   return loadAuthorized(ctx, eventId, 'registration:read');
+}
+
+/** Data event untuk halaman publik. Draft dianggap tidak ada. Tanpa data sensitif. */
+export async function getPublicEvent(orgSlug: string, eventSlug: string) {
+  const [row] = await db
+    .select({
+      id: events.id,
+      slug: events.slug,
+      title: events.title,
+      description: events.description,
+      venue: events.venue,
+      startsAt: events.startsAt,
+      price: events.price,
+      quota: events.quota,
+      reservedCount: events.reservedCount,
+      status: events.status,
+      orgName: organizations.name,
+      orgSlug: organizations.slug,
+    })
+    .from(events)
+    .innerJoin(organizations, eq(organizations.id, events.orgId))
+    .where(and(eq(organizations.slug, orgSlug), eq(events.slug, eventSlug)))
+    .limit(1);
+
+  if (!row || row.status === 'draft') throw new AppError('NOT_FOUND');
+  return row;
 }

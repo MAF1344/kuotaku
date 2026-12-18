@@ -5,6 +5,9 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
   SUPABASE_SECRET_KEY: z.string().min(1),
+  MIDTRANS_SERVER_KEY: z.string().min(1),
+  NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: z.string().min(1),
+  MIDTRANS_API_URL: z.url().default('https://app.sandbox.midtrans.com'),
 });
 
 const parsed = schema.safeParse(process.env);

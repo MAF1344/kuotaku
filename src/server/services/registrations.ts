@@ -1,9 +1,9 @@
 import {and, desc, eq, lt, sql} from 'drizzle-orm';
 import {z} from 'zod';
-import {db} from '@/db/client';
+import {db, type Tx} from '@/db/client';
 import {isUniqueViolation} from '@/db/errors';
 import {events, organizations, registrationStatus, registrations, tickets} from '@/db/schema';
-import {generateRegistrationCode} from '@/lib/codes';
+import {generateRegistrationCode, REGISTRATION_CODE} from '@/lib/codes';
 import {toCsv} from '@/lib/csv';
 import {toWibInput} from '@/lib/datetime';
 import {AppError} from '@/lib/errors';
@@ -11,6 +11,7 @@ import {parseInput} from '@/lib/validation';
 import {authorize} from '../authz';
 import type {Ctx} from '../context';
 import {getEvent} from './events';
+import {issueTicket} from './tickets';
 
 const filterSchema = z.object({status: z.enum(registrationStatus.enumValues).optional()});
 
@@ -66,8 +67,6 @@ export async function exportRegistrationsCsv(ctx: Ctx, eventId: string) {
 }
 
 // ---------- Registrasi publik (tanpa login) ----------
-
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const registerSchema = z.object({
   eventId: z.uuid(),
@@ -125,6 +124,9 @@ export async function registerForEvent(input: unknown) {
         })
         .returning();
 
+      if (free) await issueTicket(tx, registration);
+      return registration;
+
       return registration;
     });
   } catch (err) {
@@ -138,7 +140,7 @@ export async function registerForEvent(input: unknown) {
 
 /** Status registrasi untuk peserta (tanpa login): kode adalah satu-satunya kunci. Tidak mengembalikan email. */
 export async function getRegistrationByCode(code: string) {
-  if (!/^R-[A-Z2-9]{10}$/.test(code)) throw new AppError('NOT_FOUND');
+  if (!REGISTRATION_CODE.test(code)) throw new AppError('NOT_FOUND');
 
   const [row] = await db
     .select({

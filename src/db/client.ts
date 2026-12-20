@@ -10,3 +10,5 @@ export const queryClient = globalForDb.queryClient ?? postgres(env.DATABASE_URL,
 if (process.env.NODE_ENV !== 'production') globalForDb.queryClient = queryClient;
 
 export const db = drizzle(queryClient, {schema});
+
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];

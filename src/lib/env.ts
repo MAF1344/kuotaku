@@ -8,6 +8,7 @@ const schema = z.object({
   MIDTRANS_SERVER_KEY: z.string().min(1),
   NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: z.string().min(1),
   MIDTRANS_API_URL: z.url().default('https://app.sandbox.midtrans.com'),
+  MIDTRANS_SIGNATURE_SECRET_KEY: z.string().min(1),
 });
 
 const parsed = schema.safeParse(process.env);

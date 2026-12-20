@@ -15,6 +15,13 @@
       "when": 1796941271713,
       "tag": "20261210222111_rls_deny_all",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797764784340,
+      "tag": "20261220110624_release_registration",
+      "breakpoints": true
     }
   ]
 }

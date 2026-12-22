@@ -1,3 +1,1 @@
-select name, default_version, installed_version
-from pg_available_extensions
-where name in ('pg_cron', 'pg_net');
+SELECT status, return_message, start_time FROM cron.job_run_details ORDER BY start_time DESC LIMIT 5;

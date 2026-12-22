@@ -36,6 +36,13 @@
       "when": 1797904662178,
       "tag": "20261222015742_release_expired_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797905113386,
+      "tag": "20261222020513_expiry_cron",
+      "breakpoints": true
     }
   ]
 }

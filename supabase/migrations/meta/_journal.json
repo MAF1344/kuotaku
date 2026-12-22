@@ -29,6 +29,13 @@
       "when": 1797824017871,
       "tag": "20261221033337_waitlist_promotion",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797904662178,
+      "tag": "20261222015742_release_expired_reservations",
+      "breakpoints": true
     }
   ]
 }

@@ -42,6 +42,9 @@ async function OrgShell({params, children}: {params: Params; children: React.Rea
         <Link href={`/dashboard/${org.slug}/events`} className="font-medium hover:underline">
           Event
         </Link>
+        <Link href={`/dashboard/${org.slug}/checkin`} className="font-medium hover:underline">
+          Check-in
+        </Link>
       </nav>
       {children}
     </div>

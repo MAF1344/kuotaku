@@ -1,0 +1,20 @@
+{
+  "claim": "C3",
+  "reservations": 10,
+  "expiryWindowSeconds": [
+    5,
+    32
+  ],
+  "cronSchedule": "30 seconds",
+  "latencySeconds": {
+    "min": 1.04,
+    "p50": 13.09,
+    "avg": 14.6,
+    "max": 28.15
+  },
+  "targetSeconds": 60,
+  "withinTarget": true,
+  "allExpired": true,
+  "durationMs": 60754,
+  "measuredAt": "2026-12-25T12:11:33.091Z"
+}

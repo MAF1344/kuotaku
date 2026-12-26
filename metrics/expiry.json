@@ -7,14 +7,14 @@
   ],
   "cronSchedule": "30 seconds",
   "latencySeconds": {
-    "min": 1.04,
-    "p50": 13.09,
-    "avg": 14.6,
-    "max": 28.15
+    "min": 2.01,
+    "p50": 14.05,
+    "avg": 15.55,
+    "max": 29.01
   },
   "targetSeconds": 60,
   "withinTarget": true,
   "allExpired": true,
-  "durationMs": 60754,
-  "measuredAt": "2026-12-25T12:11:33.091Z"
+  "durationMs": 61689,
+  "measuredAt": "2026-12-26T05:04:10.740Z"
 }

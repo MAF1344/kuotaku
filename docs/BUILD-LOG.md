@@ -28,3 +28,16 @@
 - `npm run typecheck`: ✅ 0 error
 - `npm run lint`: ✅ 0 error
 - `npm test`: ✅ **28 file, 166 tes lulus** (18 tes baru di Fase 8)
+
+## Fase 9 — Suite Tes RBAC Lengkap & Coverage v8 (2026-12-26)
+
+### Yang dibangun
+- **Matriks RBAC & IDOR lintas tenant** (`tests/authz/rbac-matrix.test.ts`):
+  - 8 permission × 5 aktor (`owner`, `admin`, `staff`, `other_org_owner`, `non_member`) = **40 tes** menggunakan `it.each`.
+  - 3 tes isolasi lintas tenant (IDOR): `admin` org A tidak bisa `getEvent`, `updateEvent`, `publishEvent`, `closeEvent`, `listRegistrations`, `exportRegistrationsCsv` milik org B; `owner` org A tidak bisa `checkinTicket` milik org B (semua → `NOT_FOUND`).
+- **Konfigurasi coverage v8** (`vitest.config.mts`, `package.json`):
+  - Mencakup `src/server/**` dan `src/lib/**` tanpa mengecualikan berkas.
+  - Reporter `text` + `json-summary` (tersedia via `npm run test:coverage` dan `npm run test:metrics`).
+
+### Bukti verifikasi
+- Jalankan `npm run test:metrics` dan salin `coverage/coverage-summary.json` ke `metrics/coverage-summary.json` untuk mencatat angka nyata C5 & C6.

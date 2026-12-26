@@ -12,5 +12,12 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
     fileParallelism: false,
+    globalSetup: ['./tests/global-setup.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/server/**', 'src/lib/**'],
+      reporter: ['text', 'json-summary'],
+      reportsDirectory: './coverage',
+    },
   },
 });

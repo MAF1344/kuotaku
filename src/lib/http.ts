@@ -8,6 +8,7 @@ export const HTTP_STATUS: Record<AppErrorCode, number> = {
   VALIDATION: 400,
   CONFLICT: 409,
   SOLD_OUT: 409,
+  UPSTREAM: 502,
 };
 
 /** AppError → JSON { error: { code, message } } dengan status HTTP yang sesuai. Error lain dilempar ulang. */

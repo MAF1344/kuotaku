@@ -3,6 +3,7 @@ import type {Role} from '@/server/authz';
 import type {Ctx, SessionUser} from '@/server/context';
 import {db} from '@/db/client';
 import {events, organizations, registrations, waitlistEntries, memberships} from '@/db/schema';
+import {generateRegistrationCode} from '@/lib/codes';
 
 let seq = 0;
 const uniq = () => `${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -40,7 +41,7 @@ export async function createRegistration(event: EventRef, overrides: Partial<typ
     .values({
       orgId: event.orgId,
       eventId: event.id,
-      code: `R-${uniq()}`,
+      code: generateRegistrationCode(),
       name: 'Peserta Tes',
       email: `peserta-${uniq()}@test.dev`,
       status: 'pending_payment',

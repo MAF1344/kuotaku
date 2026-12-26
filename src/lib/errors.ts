@@ -1,4 +1,4 @@
-export type AppErrorCode = 'UNAUTHENTICATED' | 'NOT_FOUND' | 'FORBIDDEN' | 'VALIDATION' | 'CONFLICT' | 'SOLD_OUT';
+export type AppErrorCode = 'UNAUTHENTICATED' | 'NOT_FOUND' | 'FORBIDDEN' | 'VALIDATION' | 'CONFLICT' | 'SOLD_OUT' | 'UPSTREAM';
 
 export class AppError extends Error {
   readonly code: AppErrorCode;

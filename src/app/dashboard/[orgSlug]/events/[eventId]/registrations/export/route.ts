@@ -10,6 +10,7 @@ const HTTP_STATUS: Record<AppErrorCode, number> = {
   VALIDATION: 400,
   CONFLICT: 409,
   SOLD_OUT: 409,
+  UPSTREAM: 502,
 };
 
 export async function GET(_request: Request, {params}: RouteContext<'/dashboard/[orgSlug]/events/[eventId]/registrations/export'>) {

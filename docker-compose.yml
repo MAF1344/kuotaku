@@ -1,0 +1,16 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    environment:
+      # Gunakan host.docker.internal agar container bisa menjangkau Supabase lokal di Windows/Mac
+      DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:55322/postgres
+      NEXT_PUBLIC_SUPABASE_URL: http://host.docker.internal:55321
+      APP_URL: http://localhost:3000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

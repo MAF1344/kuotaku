@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.github
+.env*
+coverage
+metrics
+tests
+scripts
+docs
+supabase
+*.log
+README.md

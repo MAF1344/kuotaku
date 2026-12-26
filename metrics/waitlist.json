@@ -1,0 +1,13 @@
+{
+  "claim": "C4",
+  "freedSeats": 3,
+  "queueSize": 6,
+  "promotedPositions": [
+    1,
+    2,
+    3
+  ],
+  "fifoRespected": true,
+  "duplicateOffers": 0,
+  "measuredAt": "2026-12-26T08:52:34.211Z"
+}

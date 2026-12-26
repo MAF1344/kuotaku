@@ -5,6 +5,8 @@ import {Suspense} from 'react';
 import {formatWib} from '@/lib/datetime';
 import {isAppError} from '@/lib/errors';
 import {getRegistrationByCode} from '@/server/services/registrations';
+import {env} from '@/lib/env';
+import {PayButton} from './pay-button';
 
 type Props = PageProps<'/r/[code]'>;
 
@@ -45,10 +47,12 @@ async function RegistrationStatusContent({params}: {params: Props['params']}) {
       </p>
 
       {reg.status === 'pending_payment' && reg.reservedUntil && (
-        <p className="rounded-lg border p-4">
-          Kursimu ditahan sampai <strong>{formatWib(reg.reservedUntil)}</strong>. Setelah itu kursi dilepas ke orang lain.
-          {/* Tombol "Bayar" ditambahkan di Fase 5 */}
-        </p>
+        <div className="space-y-4 rounded-lg border p-4">
+          <p>
+            Kursimu ditahan sampai <strong>{formatWib(reg.reservedUntil)}</strong>. Setelah itu kursi dilepas ke orang lain.
+          </p>
+          <PayButton code={reg.code} clientKey={env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY} snapUrl={`${env.MIDTRANS_API_URL}/snap/snap.js`} />
+        </div>
       )}
 
       {reg.status === 'confirmed' && <p className="rounded-lg border p-4">Kursimu sudah aman.</p>}

@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+
+  test:
+    name: Test & Coverage (Supabase + pg_cron)
+    runs-on: ubuntu-latest
+    needs: quality
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:55322/postgres
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:55321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: dummy-publishable-key
+      SUPABASE_SECRET_KEY: dummy-secret-key
+      MIDTRANS_SERVER_KEY: dummy-midtrans-server-key
+      NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: dummy-midtrans-client-key
+      MIDTRANS_API_URL: https://app.sandbox.midtrans.com
+      MIDTRANS_SIGNATURE_SECRET_KEY: dummy-midtrans-signature-secret
+      RESEND_API_KEY: re_dummy_key
+      EMAIL_FROM: KuotaKu <onboarding@resend.dev>
+      CRON_SECRET: dummy-cron-secret
+      APP_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start Supabase local (with migrations & pg_cron)
+        run: supabase start
+      - run: npm ci
+      - name: Run tests with v8 coverage & JSON metrics
+        run: npm run test:metrics
+      - name: Upload metrics artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: metrics
+          path: |
+            metrics/
+            coverage/coverage-summary.json
+
+  build:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: [quality, test]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production Docker image
+        run: docker build -t kuotaku:ci .

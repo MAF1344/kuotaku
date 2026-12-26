@@ -41,3 +41,12 @@
 
 ### Bukti verifikasi
 - Jalankan `npm run test:metrics` dan salin `coverage/coverage-summary.json` ke `metrics/coverage-summary.json` untuk mencatat angka nyata C5 & C6.
+
+## Fase 10 — Docker & CI GitHub Actions (2026-12-26)
+
+### Yang dibangun
+- `next.config.ts`: menambahkan `output: "standalone"`.
+- `Dockerfile`: multi-stage build (`deps` → `builder` → `runner`), `node:24-alpine`, user non-root `nextjs`.
+- `.dockerignore`: mengecualikan `.env*`, `node_modules`, `.next`, `coverage`, `metrics`, `tests`, `docs`, `supabase`.
+- `docker-compose.yml`: menjalankan app terhadap Supabase lokal via `host.docker.internal`.
+- `.github/workflows/ci.yml`: pipeline 3 job berurutan (`quality` → `test` dengan `supabase/setup-cli` + `pg_cron` + upload artifact `metrics/` → `build` Docker).

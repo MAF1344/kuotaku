@@ -50,3 +50,9 @@
 - `.dockerignore`: mengecualikan `.env*`, `node_modules`, `.next`, `coverage`, `metrics`, `tests`, `docs`, `supabase`.
 - `docker-compose.yml`: menjalankan app terhadap Supabase lokal via `host.docker.internal`.
 - `.github/workflows/ci.yml`: pipeline 3 job berurutan (`quality` → `test` dengan `supabase/setup-cli` + `pg_cron` + upload artifact `metrics/` → `build` Docker).
+
+## Fase 12 — Load Test k6 & Pengumpulan Metrik (2026-12-26)
+
+### Yang dibangun
+- `load/k6-mixed.js`: beban campuran 50 VU (80% GET `/e/[orgSlug]/[eventSlug]`, 20% POST `/api/register`), menyimpan ringkasan ke `metrics/k6-summary.json`.
+- `scripts/collect-metrics.ts`: menggabungkan semua metrik `metrics/*.json` menjadi `METRICS.md`.

@@ -70,6 +70,12 @@ export async function listMyOrganizations(ctx: Ctx) {
 
 // ---------- Anggota ----------
 
+/** Daftar anggota satu organisasi. Hanya owner. */
+export async function listMembers(ctx: Ctx, orgId: string) {
+  await authorize(ctx, orgId, 'org:manage_members');
+  return db.select({userId: memberships.userId, email: memberships.email, role: memberships.role}).from(memberships).where(eq(memberships.orgId, orgId)).orderBy(memberships.createdAt);
+}
+
 /** Tambah anggota berdasarkan email user yang sudah terdaftar di Supabase Auth. */
 export async function addMember(ctx: Ctx, orgId: string, input: unknown) {
   await authorize(ctx, orgId, 'org:manage_members');

@@ -1,4 +1,4 @@
-import {and, desc, eq, lte} from 'drizzle-orm';
+import {and, desc, eq, lte, sql} from 'drizzle-orm';
 import {z} from 'zod';
 import {db} from '@/db/client';
 import {isUniqueViolation} from '@/db/errors';
@@ -93,13 +93,21 @@ export async function updateEvent(ctx: Ctx, eventId: string, input: unknown) {
   if (data.price !== event.price) conditions.push(eq(events.reservedCount, 0));
 
   try {
-    const [updated] = await db
-      .update(events)
-      .set(data)
-      .where(and(...conditions))
-      .returning();
-    if (!updated) throw new AppError('CONFLICT', 'Event berubah saat disimpan, coba lagi');
-    return updated;
+    return await db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(events)
+        .set(data)
+        .where(and(...conditions))
+        .returning();
+      if (!updated) throw new AppError('CONFLICT', 'Event berubah saat disimpan, coba lagi');
+
+      // Kursi tambahan ditawarkan ke antrean sebelum transaksi selesai (baris event masih terkunci).
+      await tx.execute(sql`SELECT promote_waitlist(${eventId}::uuid)`);
+
+      // Baca ulang: promosi bisa menaikkan reserved_count.
+      const [fresh] = await tx.select().from(events).where(eq(events.id, eventId));
+      return fresh;
+    });
   } catch (err) {
     if (isUniqueViolation(err, 'events_org_slug_uq')) {
       throw new AppError('CONFLICT', 'Slug event sudah dipakai di organisasi ini');
